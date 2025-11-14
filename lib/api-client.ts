@@ -1,0 +1,98 @@
+"use client"
+
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"
+
+const buildUrl = (path: string) => {
+  // Убеждаемся, что path начинается с /
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`
+  
+  // Если API_BASE - относительный путь (начинается с /)
+  if (API_BASE.startsWith("/")) {
+    const trimmedBase = API_BASE.endsWith("/") ? API_BASE.slice(0, -1) : API_BASE
+    return `${trimmedBase}${normalizedPath}`
+  }
+  
+  // Если API_BASE - абсолютный URL (начинается с http)
+  if (API_BASE.startsWith("http")) {
+    const trimmedBase = API_BASE.endsWith("/") ? API_BASE.slice(0, -1) : API_BASE
+    return `${trimmedBase}${normalizedPath}`
+  }
+  
+  // Fallback - используем path как есть
+  return normalizedPath
+}
+
+const getAuthData = () => {
+  if (typeof window === "undefined") return null
+  const stored = localStorage.getItem("auth_data")
+  if (!stored) return null
+  try {
+    return JSON.parse(stored)
+  } catch {
+    return null
+  }
+}
+
+const buildHeaders = (hasBody: boolean) => {
+  const headers: Record<string, string> = {}
+  if (hasBody) {
+    headers["Content-Type"] = "application/json"
+  }
+  const auth = getAuthData()
+  if (auth?.accessToken) {
+    headers["Authorization"] = `Bearer ${auth.accessToken}`
+  }
+  return headers
+}
+
+async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const url = buildUrl(path)
+  const hasBody = !!options.body
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      ...buildHeaders(hasBody),
+      ...(options.headers || {}),
+    },
+    cache: "no-store",
+  })
+
+  if (!response.ok) {
+    let message = "Ошибка при запросе к серверу"
+    const contentType = response.headers.get("content-type")
+    try {
+      if (contentType?.includes("application/json")) {
+        const data = await response.json()
+        // NestJS возвращает ошибки в формате { message: "...", statusCode: ... }
+        // или может быть массив сообщений { message: ["...", "..."] }
+        if (data?.message) {
+          if (Array.isArray(data.message)) {
+            message = data.message.join(", ")
+          } else {
+            message = data.message as string
+          }
+        } else if (data?.error) {
+          message = data.error as string
+        } else {
+          message = JSON.stringify(data)
+        }
+      } else {
+        const text = await response.text()
+        message = text || message
+      }
+    } catch {
+      // Если не удалось распарсить, используем стандартное сообщение
+      message = `Ошибка ${response.status}: ${response.statusText}`
+    }
+    throw new Error(message)
+  }
+  return response.json()
+}
+
+export const apiClient = {
+  get: <T>(path: string) => request<T>(path),
+  post: <T>(path: string, body: unknown) =>
+    request<T>(path, { method: "POST", body: JSON.stringify(body) }),
+}
+
+
