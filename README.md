@@ -26,7 +26,7 @@ docker compose up --build postgres backend frontend nginx
 - Nginx gateway: `http://localhost:8080`
 - Frontend: доступен через Nginx (`/`)
 - API: `http://localhost:8080/api` (проксируется в backend)
-- Swagger: `http://localhost:3001/docs`
+- Swagger: `http://localhost:8080/api/docs` или `http://localhost:3001/docs`
 - PostgreSQL: `localhost:5432` (см. `POSTGRES_*` в `.env`)
 
 Чтобы расшарить и фронт, и API, поднимите туннель поверх Nginx:
@@ -57,4 +57,16 @@ pnpm dev
 - Если работаете через Nginx/ngrok — оставьте `NEXT_PUBLIC_API_URL=/api` (значение по умолчанию).
 - Если обращаетесь к бэкенду напрямую, выставьте `NEXT_PUBLIC_API_URL=http://localhost:3001`.
 
+## Технологии
 
+- **Frontend**: Next.js 16, React, TypeScript, Tailwind CSS, Shadcn UI
+- **Backend**: NestJS, TypeORM, PostgreSQL, JWT Authentication
+- **Infrastructure**: Docker, Docker Compose, Nginx
+- **Database**: PostgreSQL 16
+
+## Тестовые аккаунты
+
+- `admin@example.com` / `Password123!` - Администратор
+- `receiver@example.com` / `Password123!` - Приёмщик
+- `master@example.com` / `Password123!` - Мастер
+- `seller@example.com` / `Password123!` - Продавец
