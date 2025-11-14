@@ -348,8 +348,6 @@ docker compose restart       # Перезапуск сервисов
 
 ## 👨‍💻 Автор
 
-**Edem Asanov**
-
 - GitLab: [@edemkaaa](https://gitlab.com/edemkaaa)
 - Проект: [phonerepair](https://gitlab.com/edemkaaa/phonerepair)
 
