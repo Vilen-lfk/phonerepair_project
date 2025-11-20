@@ -62,7 +62,7 @@ export default function SellerDashboard({ userId }: { userId: string }) {
       <div className="rounded-3xl border border-white/50 bg-white/85 p-4 sm:p-6 shadow-inner backdrop-blur dark:border-white/10 dark:bg-slate-900/60">
         <h2 className="text-xl sm:text-2xl font-bold mb-4">Быстрые действия</h2>
         <Link href="/sales/new">
-          <Button className="bg-green-600 hover:bg-green-700 text-white px-4 sm:px-6 py-2 sm:py-3 text-sm sm:text-base">
+          <Button className="bg-blue-500 hover:bg-blue-700 text-white px-4 sm:px-6 py-2 sm:py-3 text-sm sm:text-base">
             + Новая продажа
           </Button>
         </Link>

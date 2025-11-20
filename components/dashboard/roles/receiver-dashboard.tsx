@@ -5,28 +5,24 @@ import { apiClient } from "@/lib/api-client"
 import type { Repair } from "@/types/api"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
+import { demoRepairsDB } from "@/lib/demo-repairs-db";
+import type { DemoRepair } from "@/lib/demo-repairs-db"
 
 interface ReceiverDashboardProps {
   userId: string
 }
 
 export default function ReceiverDashboard({ userId }: ReceiverDashboardProps) {
-  const [repairs, setRepairs] = useState<Repair[]>([])
+const [repairs, setRepairs] = useState<DemoRepair[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    const fetchRepairs = async () => {
-      try {
-        const data = await apiClient.get<Repair[]>(`/repairs?role=receiver&userId=${userId}`)
-        setRepairs(data)
-      } catch (error) {
-        console.error(error)
-      } finally {
-        setLoading(false)
-      }
-    }
-    fetchRepairs()
-  }, [userId])
+  const all = demoRepairsDB.getAll();
+  const own = all.filter(r => r.receiverId === userId);
+
+  setRepairs(own as any);
+  setLoading(false);
+}, [userId]);
 
   if (loading) return <div className="p-4 sm:p-8">Загрузка...</div>
 
@@ -68,7 +64,7 @@ export default function ReceiverDashboard({ userId }: ReceiverDashboardProps) {
       <div className="rounded-3xl border border-white/50 bg-white/80 p-4 sm:p-6 shadow-inner backdrop-blur dark:border-white/10 dark:bg-white/10">
         <h2 className="text-xl sm:text-2xl font-bold mb-4">Быстрые действия</h2>
         <Link href="/repairs/new">
-          <Button className="bg-green-600 hover:bg-green-700 text-white px-4 sm:px-6 py-2 sm:py-3 text-sm sm:text-base">
+          <Button className="bg-blue-600 hover:bg-blue-700 text-white px-4 sm:px-6 py-2 sm:py-3 text-sm sm:text-base">
             + Приём нового ремонта
           </Button>
         </Link>

@@ -39,6 +39,7 @@ export interface InventoryItem {
   status: "available" | "reserved" | "sold"
   price: number
   createdAt: string
+  condition: "new" | "used" 
 }
 
 export interface CashflowEntry {

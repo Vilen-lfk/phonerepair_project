@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { useAuthGuard } from "@/hooks/useAuthGuard"
-import { apiClient } from "@/lib/api-client"
+//import { apiClient } from "@/lib/api-client"
+import { demoRepairsDB } from "@/lib/demo-repairs-db";
+import type { DemoRepair } from "@/lib/demo-repairs-db"
 import type { Repair } from "@/types/api"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -21,10 +23,35 @@ export default function RepairsPage() {
   const { user, loading } = useAuthGuard(["receiver"])
   const [query, setQuery] = useState("")
   const [status, setStatus] = useState<string>("all")
-  const [repairs, setRepairs] = useState<Repair[]>([])
+  const [repairs, setRepairs] = useState<DemoRepair[]>([])
   const [isFetching, setIsFetching] = useState(false)
-
   useEffect(() => {
+  if (!user) return
+
+  setIsFetching(true)
+
+  try {
+    const raw = localStorage.getItem("repairs")
+    const stored = raw ? JSON.parse(raw) : []
+    setRepairs(stored)
+  } catch (error) {
+    console.error("Ошибка чтения repairs из localStorage", error)
+    setRepairs([])
+  } finally {
+    setIsFetching(false)
+  }
+}, [user])
+useEffect(() => {
+  if (!user) return;
+
+  const all = demoRepairsDB.getAll();
+  const ownRepairs = all.filter(r => r.receiverId === user.id);
+
+  setRepairs(ownRepairs);
+}, [user]);
+
+
+/*  useEffect(() => {
     if (!user) return
     const fetchRepairs = async () => {
       setIsFetching(true)
@@ -40,7 +67,7 @@ export default function RepairsPage() {
 
     fetchRepairs()
   }, [user])
-
+*/
   const filteredRepairs = useMemo(() => {
     return repairs.filter((repair) => {
       const matchesQuery =
@@ -73,7 +100,7 @@ export default function RepairsPage() {
       <div className="flex flex-col gap-4 border-b border-dashed border-gray-200 pb-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-sm uppercase tracking-wide text-blue-600">Управление ремонтами</p>
-          <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">Приём и статус работ</h1>
+          <h1 className="text-2xl font-bold text-blue-500 sm:text-3xl">Приём и статус работ</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Просматривайте активные заявки, фильтруйте по статусу и находите нужные устройства по модели или описанию
           </p>

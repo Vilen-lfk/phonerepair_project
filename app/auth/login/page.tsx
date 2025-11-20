@@ -15,7 +15,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false)
   const router = useRouter()
 
-  const handleLogin = async (e: React.FormEvent) => {
+  /*const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
     setError(null)
@@ -30,6 +30,32 @@ export default function Login() {
       setLoading(false)
     }
   }
+  */
+ const handleLogin = async (e: React.FormEvent) => {
+  e.preventDefault();
+  setLoading(true);
+  setError(null);
+
+  try {
+    // ВРЕМЕННАЯ ЗАГЛУШКА — вход без backend
+    localStorage.setItem("auth_data", JSON.stringify({
+    accessToken: "dev-token",
+    user: {
+      id: "123",
+      email,
+      role: "admin" //receiver admin seller master
+  }
+}));
+
+    // ❗ Переход на следующую страницу
+    router.push("/dashboard");
+  } catch (error) {
+    setError("Временная ошибка");
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   return (
     <div className="flex min-h-[calc(100vh-80px)] items-center justify-center px-4 py-12">

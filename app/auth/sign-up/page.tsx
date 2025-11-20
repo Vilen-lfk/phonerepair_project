@@ -20,8 +20,28 @@ export default function SignUp() {
     e.preventDefault()
     setLoading(true)
     setError(null)
-
     try {
+      // ВРЕМЕННАЯ ЗАГЛУШКА — ИМИТАЦИЯ РЕГИСТРАЦИИ
+      localStorage.setItem("auth_data", JSON.stringify({
+      accessToken: "dev-token",
+      user: {
+        id: "123",
+        email,
+        role
+      }
+    }));
+
+      // Переход сразу на главную
+      router.push("/dashboard")
+    } catch (error) {
+      setError("Временная ошибка")
+    } finally {
+      setLoading(false)
+    }
+  }
+
+
+   /* try {
       await auth.signUp(email, password, role)
       router.push("/auth/sign-up-success")
     } catch (error) {
@@ -31,6 +51,7 @@ export default function SignUp() {
       setLoading(false)
     }
   }
+*/
 
   return (
     <div className="flex min-h-[calc(100vh-80px)] items-center justify-center px-4 py-12">
@@ -99,7 +120,7 @@ export default function SignUp() {
             </p>
           </div>
 
-          <div className="hidden flex-col justify-between rounded-3xl rounded-l-none bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-600 p-8 text-white shadow-2xl md:flex">
+          <div className="hidden flex-col justify-between rounded-3xl rounded-l-none bg-gradient-to-br from-purple-900 via-indigo-600 to-violet-600 p-8 text-white shadow-2xl md:flex">
             <div>
               <p className="text-sm uppercase tracking-[0.3em] text-white/70">Роли</p>
               <h2 className="mt-3 text-2xl font-semibold">Работайте как команда</h2>

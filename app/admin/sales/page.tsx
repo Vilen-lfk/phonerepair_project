@@ -40,7 +40,7 @@ export default function AdminSalesPage() {
     <div className="glass-panel-compact mx-auto w-full max-w-6xl space-y-6 px-4 py-6 lg:py-10">
       <div className="mb-6 border-b border-dashed border-gray-200 pb-6">
         <p className="text-sm uppercase tracking-wide text-blue-600">Админ · Продажи</p>
-        <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">Финансовый обзор</h1>
+        <h1 className="text-2xl font-bold text-blue-500 sm:text-3xl">Финансовый обзор</h1>
         <p className="mt-2 text-sm text-muted-foreground">Просматривайте все сделки, выручку и активность продавцов</p>
       </div>
 

@@ -5,14 +5,37 @@ import { useAuthGuard } from "@/hooks/useAuthGuard"
 import { apiClient } from "@/lib/api-client"
 import type { CashflowEntry, CashflowResponse } from "@/types/api"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { demoCashflowDB } from "@/lib/demo-cashflow-db";
 
 export default function AdminAccountingPage() {
   const { user, loading } = useAuthGuard(["admin"])
   const [cashflow, setCashflow] = useState<CashflowEntry[]>([])
   const [totals, setTotals] = useState({ income: 0, expense: 0, balance: 0 })
   const [isFetching, setIsFetching] = useState(false)
-
+  
   useEffect(() => {
+  const items = demoCashflowDB.getAll();
+
+  const income = items
+    .filter(i => i.type === "income")
+    .reduce((s, i) => s + i.amount, 0);
+
+  const expense = items
+    .filter(i => i.type === "expense")
+    .reduce((s, i) => s + i.amount, 0);
+
+  setCashflow(items);
+  setTotals({
+    income,
+    expense,
+    balance: income - expense,
+  });
+
+  setIsFetching(false);
+}, []);
+
+
+  /*useEffect(() => {
     const fetchCashflow = async () => {
       setIsFetching(true)
       try {
@@ -26,7 +49,7 @@ export default function AdminAccountingPage() {
       }
     }
     fetchCashflow()
-  }, [])
+  }, [])*/
 
   if (loading || !user) {
     return (
@@ -40,7 +63,7 @@ export default function AdminAccountingPage() {
     <div className="glass-panel-compact mx-auto w-full max-w-6xl space-y-6 px-4 py-6 lg:py-10">
       <div className="mb-6 border-b border-dashed border-gray-200 pb-6">
         <p className="text-sm uppercase tracking-wide text-blue-600">Админ · Учёт</p>
-        <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">Финансовая панель</h1>
+        <h1 className="text-2xl font-bold text-blue-500 sm:text-3xl">Финансовая панель</h1>
         <p className="mt-2 text-sm text-muted-foreground">Мониторинг денежных потоков и текущего баланса</p>
       </div>
 

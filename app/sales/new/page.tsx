@@ -106,7 +106,7 @@ export default function NewSalePage() {
                 <Input
                   value={form.buyerName}
                   onChange={(event) => handleChange("buyerName", event.target.value)}
-                  placeholder="Мария Сидорова"
+                  placeholder=""
                   required
                 />
               </Field>
@@ -127,7 +127,7 @@ export default function NewSalePage() {
                   min="0"
                   value={form.price}
                   onChange={(event) => handleChange("price", event.target.value)}
-                  placeholder="65000"
+                  placeholder=""
                   required
                 />
               </Field>
@@ -150,7 +150,7 @@ export default function NewSalePage() {
               >
                 Отмена
               </Button>
-              <Button type="submit" className="w-full bg-green-600 hover:bg-green-700 sm:w-auto" disabled={isSubmitting}>
+              <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 sm:w-auto" disabled={isSubmitting}>
                 {isSubmitting ? "Сохраняем..." : "Сохранить продажу"}
               </Button>
             </div>

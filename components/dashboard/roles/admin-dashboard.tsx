@@ -1,8 +1,9 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { apiClient } from "@/lib/api-client"
-import type { StatsOverview } from "@/types/api"
+//import { apiClient } from "@/lib/api-client"
+//import type { StatsOverview } from "@/types/api"
+import { demoRepairsDB } from "@/lib/demo-repairs-db"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 
@@ -11,10 +12,34 @@ interface AdminDashboardProps {
 }
 
 export default function AdminDashboard({ userId }: AdminDashboardProps) {
-  const [stats, setStats] = useState<StatsOverview | null>(null)
-  const [loading, setLoading] = useState(true)
+  //const [stats, setStats] = useState<StatsOverview | null>(null)
+  interface AdminStats {
+  totalRepairs: number
+  totalSales: number
+  totalRevenue: number
+  totalInventory: number
+}
 
+const [stats, setStats] = useState<AdminStats | null>(null)
+
+  const [loading, setLoading] = useState(true)
   useEffect(() => {
+  const repairs = demoRepairsDB.getAll()
+
+  const totalRepairs = repairs.length
+  const totalRevenue = repairs.reduce((sum, r) => sum + (r.prepayment ?? 0), 0)
+
+  setStats({
+    totalRepairs,
+    totalSales: 0,
+    totalRevenue,
+    totalInventory: 0,
+  })
+
+  setLoading(false)
+}, [userId])
+
+  /*useEffect(() => {
     const fetchStats = async () => {
       try {
         const overview = await apiClient.get<StatsOverview>("/stats/overview")
@@ -27,7 +52,7 @@ export default function AdminDashboard({ userId }: AdminDashboardProps) {
     }
 
     fetchStats()
-  }, [])
+  }, [])*/
 
   if (loading) return <div className="p-4 sm:p-8">Загрузка...</div>
 
