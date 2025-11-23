@@ -43,7 +43,7 @@ export default function Login() {
     user: {
       id: "123",
       email,
-      role: "admin" //receiver admin seller master
+      role: "seller" //receiver admin seller master
   }
 }));
 

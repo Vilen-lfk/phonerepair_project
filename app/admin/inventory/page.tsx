@@ -3,19 +3,29 @@
 import { useEffect, useMemo, useState } from "react"
 import { useAuthGuard } from "@/hooks/useAuthGuard"
 import { apiClient } from "@/lib/api-client"
-import type { InventoryItem } from "@/types/api"
+//import type { InventoryItem } from "@/types/api"
+import type { DemoInventoryItem } from "@/lib/demo-inventory-db"
 import { CardDescription, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+// новые импорты
+import { demoInventoryDB } from "@/lib/demo-inventory-db"
+import Link from "next/link"
+import { Button } from "@/components/ui/button"
 
 export default function AdminInventoryPage() {
   const { user, loading } = useAuthGuard(["admin"])
   const [query, setQuery] = useState("")
   const [status, setStatus] = useState("all")
-  const [inventory, setInventory] = useState<InventoryItem[]>([])
+  const [inventory, setInventory] = useState<DemoInventoryItem[]>([])
+  //const [inventory, setInventory] = useState<InventoryItem[]>([])
   const [isFetching, setIsFetching] = useState(false)
-
   useEffect(() => {
+  const all = demoInventoryDB.getAll()
+  setInventory(all)
+}, [])
+
+ /* useEffect(() => {
     const fetchInventory = async () => {
       setIsFetching(true)
       try {
@@ -28,7 +38,8 @@ export default function AdminInventoryPage() {
       }
     }
     fetchInventory()
-  }, [])
+  }, [])*/
+  
 
   const filteredInventory = useMemo(() => {
     return inventory.filter((item) => {
@@ -45,6 +56,13 @@ export default function AdminInventoryPage() {
       </div>
     )
   }
+  const handleDelete = (id: string) => {
+  // Удаляем из demo-базы
+  demoInventoryDB.delete(id)
+
+  // Обновляем локальный стейт
+  setInventory(prev => prev.filter(item => item.id !== id))
+}
 
   return (
     <div className="glass-panel-compact mx-auto w-full max-w-6xl space-y-6 px-4 py-6 lg:py-10">
@@ -55,7 +73,16 @@ export default function AdminInventoryPage() {
         <p className="mt-2 text-sm text-muted-foreground">
           Контролируйте наличие, статус и стоимость каждой позиции
         </p>
+        
       </div>
+      <div className="flex justify-end mb-4">
+        <Link href="/admin/inventory/new">
+          <Button className="bg-green-600 hover:bg-green-700 text-white">
+            + Добавить устройство
+          </Button>
+        </Link>
+      </div>
+
 
       {/* Поиск */}
       <div className="rounded-3xl border border-white/50 bg-white/85 p-6 shadow-lg backdrop-blur dark:border-white/10 dark:bg-slate-900/60">
@@ -97,7 +124,7 @@ export default function AdminInventoryPage() {
                     <th className="py-4 px-4">Цена закупа</th>
                     <th className="py-4 px-4">Цена продажи</th>
                     <th className="py-4 px-4">Состояние</th>
-                    <th className="py-4 px-4">Прибыль</th>
+                    <th className="py-4 px-4">Прибыль</th>  
                   </tr>
                 </thead>
 
@@ -123,6 +150,14 @@ export default function AdminInventoryPage() {
                         <td className="py-4 px-4 text-slate-700 dark:text-slate-300">
                           {item.condition ?? "—"}
                         </td>
+                         <td className="py-4 px-4">
+                          <button
+                            onClick={() => handleDelete(item.id)}
+                            className="px-3 py-1 text-sm bg-red-600 hover:bg-red-700 text-white rounded-lg"
+                          >
+                            Удалить
+                          </button>
+                        </td>
                       </tr>
                     ))
                   ) : (
@@ -136,6 +171,7 @@ export default function AdminInventoryPage() {
               </table>
             </div>
           </div>
+          
         </div>
       </div>
     </div>

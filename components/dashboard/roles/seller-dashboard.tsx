@@ -5,13 +5,38 @@ import { apiClient } from "@/lib/api-client"
 import type { Sale, InventoryItem } from "@/types/api"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
+import { demoInventoryDB } from "@/lib/demo-inventory-db"
+import type { DemoInventoryItem } from "@/lib/demo-inventory-db"
+
 
 export default function SellerDashboard({ userId }: { userId: string }) {
   const [sales, setSales] = useState<Sale[]>([])
-  const [inventory, setInventory] = useState<InventoryItem[]>([])
+  //const [inventory, setInventory] = useState<InventoryItem[]>([])
+  const [inventory, setInventory] = useState<DemoInventoryItem[]>([])
   const [loading, setLoading] = useState(true)
+useEffect(() => {
+  const loadData = () => {
+    // Загружаем продажи (демо нет, поэтому пусто)
+    const salesData: Sale[] = []
 
-  useEffect(() => {
+    // Загружаем устройства со склада
+    const allInventory = demoInventoryDB.getAll()
+
+    // Оставляем только доступные
+    const availableInventory = allInventory.filter(
+      (item) => item.status === "available"
+    )
+
+    setSales(salesData)
+    setInventory(availableInventory)
+    setLoading(false)
+  }
+
+  loadData()
+}, [userId])
+
+
+  /*useEffect(() => {
     const fetchData = async () => {
       try {
         const [salesData, inventoryData] = await Promise.all([
@@ -27,7 +52,7 @@ export default function SellerDashboard({ userId }: { userId: string }) {
       }
     }
     fetchData()
-  }, [userId])
+  }, [userId])*/
 
   if (loading) return <div className="p-4 sm:p-8">Загрузка...</div>
 
@@ -84,9 +109,6 @@ export default function SellerDashboard({ userId }: { userId: string }) {
                     {item.price.toLocaleString("ru-RU")} ₽
                   </span>
                   <Link href="/sales/new" className="w-full sm:w-auto">
-                    <Button className="bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm w-full sm:w-auto">
-                      Продать
-                    </Button>
                   </Link>
                 </div>
               </div>
