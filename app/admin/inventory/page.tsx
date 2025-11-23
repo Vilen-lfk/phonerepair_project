@@ -21,8 +21,8 @@ export default function AdminInventoryPage() {
   //const [inventory, setInventory] = useState<InventoryItem[]>([])
   const [isFetching, setIsFetching] = useState(false)
   useEffect(() => {
-  const all = demoInventoryDB.getAll()
-  setInventory(all)
+  const items = demoInventoryDB.getAll().filter(d => d.status === "available")
+  setInventory(items)
 }, [])
 
  /* useEffect(() => {

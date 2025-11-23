@@ -8,24 +8,23 @@ import { Button } from "@/components/ui/button"
 import { demoInventoryDB } from "@/lib/demo-inventory-db"
 import type { DemoInventoryItem } from "@/lib/demo-inventory-db"
 
+import { demoSalesDB, type DemoSale } from "@/lib/demo-sales-db"
+
 
 export default function SellerDashboard({ userId }: { userId: string }) {
-  const [sales, setSales] = useState<Sale[]>([])
+const [sales, setSales] = useState<DemoSale[]>([])
   //const [inventory, setInventory] = useState<InventoryItem[]>([])
   const [inventory, setInventory] = useState<DemoInventoryItem[]>([])
   const [loading, setLoading] = useState(true)
 useEffect(() => {
   const loadData = () => {
-    // Загружаем продажи (демо нет, поэтому пусто)
-    const salesData: Sale[] = []
+    const salesData = demoSalesDB
+      .getAll()
+      .filter((s) => s.sellerId === userId)
 
-    // Загружаем устройства со склада
-    const allInventory = demoInventoryDB.getAll()
-
-    // Оставляем только доступные
-    const availableInventory = allInventory.filter(
-      (item) => item.status === "available"
-    )
+    const availableInventory = demoInventoryDB
+      .getAll()
+      .filter((d) => d.status === "available")
 
     setSales(salesData)
     setInventory(availableInventory)
@@ -34,6 +33,8 @@ useEffect(() => {
 
   loadData()
 }, [userId])
+
+
 
 
   /*useEffect(() => {
@@ -56,7 +57,7 @@ useEffect(() => {
 
   if (loading) return <div className="p-4 sm:p-8">Загрузка...</div>
 
-  const totalRevenue = sales.reduce((sum: number, sale: Sale) => sum + sale.price, 0)
+  const totalRevenue = sales.reduce((sum: number, sale: DemoSale) => sum + sale.price, 0)
 
   return (
     <div className="glass-panel-compact space-y-6 lg:space-y-8">
@@ -84,14 +85,14 @@ useEffect(() => {
       </div>
 
       {/* Быстрые действия */}
-      <div className="rounded-3xl border border-white/50 bg-white/85 p-4 sm:p-6 shadow-inner backdrop-blur dark:border-white/10 dark:bg-slate-900/60">
+      {/*<div className="rounded-3xl border border-white/50 bg-white/85 p-4 sm:p-6 shadow-inner backdrop-blur dark:border-white/10 dark:bg-slate-900/60">
         <h2 className="text-xl sm:text-2xl font-bold mb-4">Быстрые действия</h2>
         <Link href="/sales/new">
           <Button className="bg-blue-500 hover:bg-blue-700 text-white px-4 sm:px-6 py-2 sm:py-3 text-sm sm:text-base">
             + Новая продажа
           </Button>
         </Link>
-      </div>
+      </div>*/}
 
       {/* Товары в наличии */}
       <div className="rounded-3xl border border-white/50 bg-white/90 p-4 sm:p-6 shadow-lg backdrop-blur dark:border-white/10 dark:bg-slate-900/60">
@@ -109,6 +110,9 @@ useEffect(() => {
                     {item.price.toLocaleString("ru-RU")} ₽
                   </span>
                   <Link href="/sales/new" className="w-full sm:w-auto">
+                    <Button className="bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm w-full sm:w-auto">
+                      Продать
+                    </Button>
                   </Link>
                 </div>
               </div>

@@ -7,6 +7,8 @@ import { demoRepairsDB } from "@/lib/demo-repairs-db"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 
+import { demoSalesDB } from "@/lib/demo-sales-db"
+
 interface AdminDashboardProps {
   userId: string
 }
@@ -23,17 +25,38 @@ export default function AdminDashboard({ userId }: AdminDashboardProps) {
 const [stats, setStats] = useState<AdminStats | null>(null)
 
   const [loading, setLoading] = useState(true)
-  useEffect(() => {
+useEffect(() => {
   const repairs = demoRepairsDB.getAll()
+  const sales = demoSalesDB.getAll()
 
+  // --- РЕМОНТЫ ---
   const totalRepairs = repairs.length
-  const totalRevenue = repairs.reduce((sum, r) => sum + (r.prepayment ?? 0), 0)
+
+  // если в ремонтах есть только prepayment
+  const repairRevenue = repairs.reduce(
+    (sum, r) => sum + (r.prepayment ?? 0),
+    0
+  )
+
+  // --- ПРОДАЖИ ---
+  const totalSales = sales.length
+  const salesRevenue = sales.reduce(
+    (sum, s) => sum + (s.price ?? 0),
+    0
+  )
+
+  // --- ОБЩАЯ ВЫРУЧКА ---
+  const totalRevenue = repairRevenue + salesRevenue
+
+  // --- ИНВЕНТАРЬ ---
+  const inventory = JSON.parse(localStorage.getItem("demo_inventory") || "[]")
+  const totalInventory = inventory.filter((i: any) => i.status === "available").length
 
   setStats({
     totalRepairs,
-    totalSales: 0,
+    totalSales,
     totalRevenue,
-    totalInventory: 0,
+    totalInventory,
   })
 
   setLoading(false)
