@@ -9,12 +9,13 @@ import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { CardDescription, CardTitle } from "@/components/ui/card"
 import { useToast } from "@/hooks/use-toast"
+import { apiClient } from "@/lib/api-client"
 
 // demo-база для временного хранения
-import { demoRepairsDB } from "@/lib/demo-repairs-db"
-import { nanoid } from "nanoid"
-import type { DemoRepair } from "@/lib/demo-repairs-db";
-import { demoCashflowDB } from "@/lib/demo-cashflow-db"
+//import { demoRepairsDB } from "@/lib/demo-repairs-db"
+//import { nanoid } from "nanoid"
+//import type { DemoRepair } from "@/lib/demo-repairs-db";
+//import { demoCashflowDB } from "@/lib/demo-cashflow-db"
 
 export default function NewRepairPage() {
   const { user, loading } = useAuthGuard(["receiver"])
@@ -36,52 +37,40 @@ export default function NewRepairPage() {
     setForm((prev) => ({ ...prev, [field]: value }))
   }
 
-  const handleSubmit = async (event: React.FormEvent) => {
-    event.preventDefault()
-    setIsSubmitting(true)
+const handleSubmit = async (event: React.FormEvent) => {
+  event.preventDefault()
+  setIsSubmitting(true)
 
-    try {
-      const newRepair: DemoRepair = {
-        id: nanoid(),
-        phoneModel: form.phoneModel,
-        clientName: form.clientName,
-        issueDescription: form.issue,
-        contactPhone: form.contact,
-        priority: form.priority,
-        prepayment: Number(form.prepayment || 0),
-        receiverId: user?.id || "",
-        status: "received",
-        createdAt: new Date().toISOString(),
-      }
+  try {
+    await apiClient.post("/repairs", {
+      phoneModel: form.phoneModel,
+      clientName: form.clientName,
+      contactPhone: form.contact,
+      issueDescription: form.issue,
+      priority: form.priority,
+      prepayment: Number(form.prepayment || 0),
+      receiverId: user?.id,
+    })
 
-      // сохраняем во временную "базу"
-      demoRepairsDB.add(newRepair)
+    toast({
+      title: "Заявка создана",
+      description: "Новая заявка добавлена в список ремонтов",
+    })
 
-      demoCashflowDB.add({
-        id: nanoid(),
-        type: "income",
-        amount: newRepair.prepayment,
-        category: "Предоплата за ремонт",
-        responsible: user?.fullname ?? "Приёмщик",
-        operationDate: new Date().toISOString()
-      })
+    router.push("/repairs")
 
-      toast({
-        title: "Заявка создана",
-        description: "Новая заявка добавлена в список ремонтов",
-      })
+  } catch (error) {
+    toast({
+      title: "Ошибка",
+      description: "Не удалось создать заявку",
+      variant: "destructive",
+    })
 
-      router.push("/repairs")
-    } catch (error) {
-      toast({
-        title: "Ошибка",
-        description: "Не удалось создать заявку",
-        variant: "destructive",
-      })
-    } finally {
-      setIsSubmitting(false)
-    }
+  } finally {
+    setIsSubmitting(false)
   }
+}
+
 
   if (loading || !user) {
     return (
@@ -202,75 +191,3 @@ const Field = ({
 
 
 
-//--------------------------------------------------------------
-  /*try {
-    // 1. Загружаем текущие заявки
-    const raw = localStorage.getItem("repairs")
-    const repairs = raw ? JSON.parse(raw) : []
-
-    // 2. Создаём новую заявку
-    const newRepair = {
-      id: Date.now(),
-      phoneModel: form.phoneModel,
-      clientName: form.clientName,
-      contactPhone: form.contact,
-      issueDescription: form.issue,
-      priority: form.priority,
-      prepayment: Number(form.prepayment || 0),
-      receiverId: user?.id,
-      status: "received",
-      createdAt: new Date().toISOString(),
-    }
-
-    // 3. Добавляем в массив и сохраняем
-    repairs.push(newRepair)
-    localStorage.setItem("repairs", JSON.stringify(repairs))
-
-    // 4. Уведомление + переход
-    toast({
-      title: "Заявка создана",
-      description: "Новая заявка добавлена в список ремонтов",
-    })
-
-    router.push("/repairs")
-  } catch (error) {
-    toast({
-      title: "Ошибка",
-      description: "Не удалось создать заявку (demo mode)",
-      variant: "destructive",
-    })
-  } finally {
-    setIsSubmitting(false)
-  }
-}*/
-//-----------------------------------------------------------------
-
-  /*const handleSubmit = async (event: React.FormEvent) => {
-    event.preventDefault()
-    setIsSubmitting(true)
-
-    try {
-      await apiClient.post("/repairs", {
-        phoneModel: form.phoneModel,
-        clientName: form.clientName,
-        contactPhone: form.contact,
-        issueDescription: form.issue,
-        priority: form.priority,
-        prepayment: Number(form.prepayment || 0),
-        receiverId: user?.id,
-      })
-      toast({
-        title: "Заявка создана",
-        description: "Новая заявка добавлена в список ремонтов",
-      })
-      router.push("/repairs")
-    } catch (error) {
-      toast({
-        title: "Ошибка",
-        description: error instanceof Error ? error.message : "Не удалось создать заявку",
-        variant: "destructive",
-      })
-    } finally {
-      setIsSubmitting(false)
-    }
-  }*/

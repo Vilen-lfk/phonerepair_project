@@ -84,7 +84,6 @@ const [repairs, setRepairs] = useState<DemoRepair[]>([])
                   <th className="px-2 sm:px-4 py-2 text-left font-semibold text-xs sm:text-sm hidden sm:table-cell">Проблема</th>
                   <th className="px-2 sm:px-4 py-2 text-left font-semibold text-xs sm:text-sm">Статус</th>
                   <th className="px-2 sm:px-4 py-2 text-left font-semibold text-xs sm:text-sm hidden md:table-cell">Дата приёма</th>
-                  <th className="px-2 sm:px-4 py-2 text-left font-semibold text-xs sm:text-sm">Действие</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-white/5">
@@ -120,13 +119,7 @@ const [repairs, setRepairs] = useState<DemoRepair[]>([])
                     <td className="px-2 sm:px-4 py-2 text-xs sm:text-sm text-slate-500 dark:text-slate-300 hidden md:table-cell">
                       {new Date(repair.createdAt).toLocaleDateString("ru-RU")}
                     </td>
-                    <td className="px-2 sm:px-4 py-2">
-                      <Link href={`/repairs/${repair.id}`}>
-                        <Button className="bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm px-2 sm:px-3 py-1">
-                          Подробнее
-                        </Button>
-                      </Link>
-                    </td>
+                  
                   </tr>
                 ))}
               </tbody>

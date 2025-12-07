@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { useAuthGuard } from "@/hooks/useAuthGuard"
-//import { apiClient } from "@/lib/api-client"
-import { demoRepairsDB } from "@/lib/demo-repairs-db";
-import type { DemoRepair } from "@/lib/demo-repairs-db"
+import { apiClient } from "@/lib/api-client"
+//import { demoRepairsDB } from "@/lib/demo-repairs-db";
+//import type { DemoRepair } from "@/lib/demo-repairs-db"
 import type { Repair } from "@/types/api"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -23,35 +23,9 @@ export default function RepairsPage() {
   const { user, loading } = useAuthGuard(["receiver"])
   const [query, setQuery] = useState("")
   const [status, setStatus] = useState<string>("all")
-  const [repairs, setRepairs] = useState<DemoRepair[]>([])
+  const [repairs, setRepairs] = useState<Repair[]>([])
   const [isFetching, setIsFetching] = useState(false)
-  useEffect(() => {
-  if (!user) return
-
-  setIsFetching(true)
-
-  try {
-    const raw = localStorage.getItem("repairs")
-    const stored = raw ? JSON.parse(raw) : []
-    setRepairs(stored)
-  } catch (error) {
-    console.error("Ошибка чтения repairs из localStorage", error)
-    setRepairs([])
-  } finally {
-    setIsFetching(false)
-  }
-}, [user])
-useEffect(() => {
-  if (!user) return;
-
-  const all = demoRepairsDB.getAll();
-  const ownRepairs = all.filter(r => r.receiverId === user.id);
-
-  setRepairs(ownRepairs);
-}, [user]);
-
-
-/*  useEffect(() => {
+ useEffect(() => {
     if (!user) return
     const fetchRepairs = async () => {
       setIsFetching(true)
@@ -67,7 +41,7 @@ useEffect(() => {
 
     fetchRepairs()
   }, [user])
-*/
+
   const filteredRepairs = useMemo(() => {
     return repairs.filter((repair) => {
       const matchesQuery =

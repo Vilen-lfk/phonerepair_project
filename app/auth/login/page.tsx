@@ -37,17 +37,16 @@ export default function Login() {
   setError(null);
 
   try {
-    // ВРЕМЕННАЯ ЗАГЛУШКА — вход без backend
+   
     localStorage.setItem("auth_data", JSON.stringify({
     accessToken: "dev-token",
     user: {
       id: "123",
       email,
-      role: "seller" //receiver admin seller master
+      role: "receiver" //receiver admin seller master
   }
 }));
 
-    // ❗ Переход на следующую страницу
     router.push("/dashboard");
   } catch (error) {
     setError("Временная ошибка");
