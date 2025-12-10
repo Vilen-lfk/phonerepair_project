@@ -7,22 +7,30 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { demoSalesDB, type DemoSale } from "@/lib/demo-sales-db"
+import { apiClient } from "@/lib/api-client"
+import type { Sale } from "@/types/api"
 
 export default function SalesPage() {
   const { user, loading: authLoading } = useAuthGuard(["seller"])
 
   const [query, setQuery] = useState("")
   const [sort, setSort] = useState("newest")
-  const [sales, setSales] = useState<DemoSale[]>([])
+  const [sales, setSales] = useState<Sale[]>([])
   const [isLoading, setIsLoading] = useState(true)
 
   // Загружаем данные из демо-базы
-  useEffect(() => {
-    const data = demoSalesDB.getAll()
-    setSales(data)
-    setIsLoading(false)
-  }, [])
+useEffect(() => {
+  const loadSales = async () => {
+    try {
+      const data = await apiClient.get<Sale[]>("/sales")
+      setSales(data)
+    } catch (error) {
+      console.error("Ошибка загрузки продаж:", error)
+    }
+  }
+  loadSales()
+}, [])
+
 
   const filteredSales = useMemo(() => {
     const sorted = [...sales].sort((a, b) => {
