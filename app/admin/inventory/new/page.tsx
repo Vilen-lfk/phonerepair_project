@@ -2,12 +2,13 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { nanoid } from "nanoid"
-import { demoInventoryDB } from "@/lib/demo-inventory-db"
+//import { nanoid } from "nanoid"
+//import { demoInventoryDB } from "@/lib/demo-inventory-db"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { CardTitle } from "@/components/ui/card"
+import { apiClient } from "@/lib/api-client"
 
 export default function NewInventoryItemPage() {
   const router = useRouter()
@@ -24,17 +25,19 @@ export default function NewInventoryItemPage() {
     setForm(prev => ({ ...prev, [field]: value }))
   }
 
-  const addItem = () => {
-    demoInventoryDB.add({
-      id: nanoid(),
-      phoneModel: form.phoneModel,
-      memoryGb: Number(form.memoryGb),
-      price: Number(form.price),
-      status: form.status as any,
-      condition: form.condition as any,
-    })
-
-    router.push("/admin/inventory")
+  const addItem = async () => {
+    try {
+      await apiClient.post("/inventory", {
+        phoneModel: form.phoneModel,
+        memoryGb: Number(form.memoryGb),
+        price: Number(form.price),
+        status: form.status,
+        condition: form.condition,
+      })
+      router.push("/admin/inventory")
+    } catch (error) {
+      console.error("Ошибка добавления устройства:", error)
+    }
   }
 
   return (

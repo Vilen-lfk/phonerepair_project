@@ -3,13 +3,13 @@
 import { useEffect, useMemo, useState } from "react"
 import { useAuthGuard } from "@/hooks/useAuthGuard"
 import { apiClient } from "@/lib/api-client"
-//import type { InventoryItem } from "@/types/api"
-import type { DemoInventoryItem } from "@/lib/demo-inventory-db"
+import type { InventoryItem } from "@/types/api"
+//import type { DemoInventoryItem } from "@/lib/demo-inventory-db"
 import { CardDescription, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 // новые импорты
-import { demoInventoryDB } from "@/lib/demo-inventory-db"
+//import { demoInventoryDB } from "@/lib/demo-inventory-db"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 
@@ -17,15 +17,11 @@ export default function AdminInventoryPage() {
   const { user, loading } = useAuthGuard(["admin"])
   const [query, setQuery] = useState("")
   const [status, setStatus] = useState("all")
-  const [inventory, setInventory] = useState<DemoInventoryItem[]>([])
-  //const [inventory, setInventory] = useState<InventoryItem[]>([])
+  const [inventory, setInventory] = useState<InventoryItem[]>([])
   const [isFetching, setIsFetching] = useState(false)
-  useEffect(() => {
-  const items = demoInventoryDB.getAll().filter(d => d.status === "available")
-  setInventory(items)
-}, [])
 
- /* useEffect(() => {
+
+  useEffect(() => {
     const fetchInventory = async () => {
       setIsFetching(true)
       try {
@@ -38,7 +34,7 @@ export default function AdminInventoryPage() {
       }
     }
     fetchInventory()
-  }, [])*/
+  }, [])
   
 
   const filteredInventory = useMemo(() => {
@@ -56,12 +52,13 @@ export default function AdminInventoryPage() {
       </div>
     )
   }
-  const handleDelete = (id: string) => {
-  // Удаляем из demo-базы
-  demoInventoryDB.delete(id)
-
-  // Обновляем локальный стейт
-  setInventory(prev => prev.filter(item => item.id !== id))
+const handleDelete = async (id: string) => {
+  try {
+    await apiClient.delete(`/inventory/${id}`)
+    setInventory(prev => prev.filter(item => item.id !== id))
+  } catch (err) {
+    console.error("Ошибка удаления:", err)
+  }
 }
 
   return (
