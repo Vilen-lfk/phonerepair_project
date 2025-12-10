@@ -5,7 +5,7 @@ import { useAuthGuard } from "@/hooks/useAuthGuard"
 import { apiClient } from "@/lib/api-client"
 import type { CashflowEntry, CashflowResponse } from "@/types/api"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { demoCashflowDB } from "@/lib/demo-cashflow-db";
+//import { demoCashflowDB } from "@/lib/demo-cashflow-db";
 
 export default function AdminAccountingPage() {
   const { user, loading } = useAuthGuard(["admin"])
@@ -14,28 +14,6 @@ export default function AdminAccountingPage() {
   const [isFetching, setIsFetching] = useState(false)
   
   useEffect(() => {
-  const items = demoCashflowDB.getAll();
-
-  const income = items
-    .filter(i => i.type === "income")
-    .reduce((s, i) => s + i.amount, 0);
-
-  const expense = items
-    .filter(i => i.type === "expense")
-    .reduce((s, i) => s + i.amount, 0);
-
-  setCashflow(items);
-  setTotals({
-    income,
-    expense,
-    balance: income - expense,
-  });
-
-  setIsFetching(false);
-}, []);
-
-
-  /*useEffect(() => {
     const fetchCashflow = async () => {
       setIsFetching(true)
       try {
@@ -49,7 +27,7 @@ export default function AdminAccountingPage() {
       }
     }
     fetchCashflow()
-  }, [])*/
+  }, [])
 
   if (loading || !user) {
     return (

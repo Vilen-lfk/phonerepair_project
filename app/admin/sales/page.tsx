@@ -3,24 +3,39 @@
 import { useEffect, useMemo, useState } from "react"
 import { useAuthGuard } from "@/hooks/useAuthGuard"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-
-import { demoSalesDB, type DemoSale } from "@/lib/demo-sales-db"
+import type { Sale } from "@/types/api"
+import { apiClient } from "@/lib/api-client"
+//import { demoSalesDB, type DemoSale } from "@/lib/demo-sales-db"
 
 export default function AdminSalesPage() {
-  const handleDelete = (id: string) => {
-  demoSalesDB.delete(id)
-  setSales(demoSalesDB.getAll()) // Обновляем список
-}
+  const handleDelete = async (id: string) => {
+    if (!confirm("Удалить эту продажу?")) return
+
+    try {
+      await apiClient.delete(`/sales/${id}`)
+      setSales(prev => prev.filter(s => s.id !== id))
+    } catch (err) {
+      console.error("Ошибка удаления:", err)
+    }
+  }
 
   const { user, loading: authLoading } = useAuthGuard(["admin"])
 
-  const [sales, setSales] = useState<DemoSale[]>([])
+  const [sales, setSales] = useState<Sale[]>([])
   const [loading, setLoading] = useState(true)
-
   useEffect(() => {
-    const data = demoSalesDB.getAll() // ← ВСЕ продажи
-    setSales(data)
-    setLoading(false)
+    const fetchSales = async () => {
+      try {
+        const data = await apiClient.get<Sale[]>("/sales")
+        setSales(data)
+      } catch (err) {
+        console.error("Ошибка загрузки продаж:", err)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchSales()
   }, [])
 
   const totalRevenue = useMemo(
