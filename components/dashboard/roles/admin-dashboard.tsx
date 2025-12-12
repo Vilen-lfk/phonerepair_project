@@ -1,13 +1,13 @@
 "use client"
 
 import { useEffect, useState } from "react"
-//import { apiClient } from "@/lib/api-client"
-//import type { StatsOverview } from "@/types/api"
-import { demoRepairsDB } from "@/lib/demo-repairs-db"
+import { apiClient } from "@/lib/api-client"
+import type { StatsOverview } from "@/types/api"
+//import { demoRepairsDB } from "@/lib/demo-repairs-db"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 
-import { demoSalesDB } from "@/lib/demo-sales-db"
+//import { demoSalesDB } from "@/lib/demo-sales-db"
 
 interface AdminDashboardProps {
   userId: string
@@ -25,57 +25,26 @@ export default function AdminDashboard({ userId }: AdminDashboardProps) {
 const [stats, setStats] = useState<AdminStats | null>(null)
 
   const [loading, setLoading] = useState(true)
-useEffect(() => {
-  const repairs = demoRepairsDB.getAll()
-  const sales = demoSalesDB.getAll()
-
-  // --- РЕМОНТЫ ---
-  const totalRepairs = repairs.length
-
-  // если в ремонтах есть только prepayment
-  const repairRevenue = repairs.reduce(
-    (sum, r) => sum + (r.prepayment ?? 0),
-    0
-  )
-
-  // --- ПРОДАЖИ ---
-  const totalSales = sales.length
-  const salesRevenue = sales.reduce(
-    (sum, s) => sum + (s.price ?? 0),
-    0
-  )
-
-  // --- ОБЩАЯ ВЫРУЧКА ---
-  const totalRevenue = repairRevenue + salesRevenue
-
-  // --- ИНВЕНТАРЬ ---
-  const inventory = JSON.parse(localStorage.getItem("demo_inventory") || "[]")
-  const totalInventory = inventory.filter((i: any) => i.status === "available").length
-
-  setStats({
-    totalRepairs,
-    totalSales,
-    totalRevenue,
-    totalInventory,
-  })
-
-  setLoading(false)
-}, [userId])
-
-  /*useEffect(() => {
+  useEffect(() => {
     const fetchStats = async () => {
       try {
         const overview = await apiClient.get<StatsOverview>("/stats/overview")
-        setStats(overview)
+        setStats({
+          totalRepairs: overview.totalRepairs,
+          totalSales: overview.totalSales,
+          totalRevenue: overview.totalRevenue,
+          totalInventory: overview.totalInventory,
+        })
       } catch (error) {
-        console.error(error)
+        console.error("Ошибка загрузки статистики:", error)
       } finally {
         setLoading(false)
       }
     }
 
     fetchStats()
-  }, [])*/
+  }, [])
+
 
   if (loading) return <div className="p-4 sm:p-8">Загрузка...</div>
 
