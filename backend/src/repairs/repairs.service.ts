@@ -15,7 +15,7 @@ export class RepairsService {
     private readonly usersService: UsersService,
   ) {}
 
-  async findAll(role?: string, userId?: string): Promise<Repair[]> {
+  /*async findAll(role?: string, userId?: string): Promise<Repair[]> {
     if (role === UserRole.RECEIVER && userId) {
       return this.repairRepository.find({
         where: { receiver: { id: userId } },
@@ -31,7 +31,51 @@ export class RepairsService {
     }
 
     return this.repairRepository.find({ order: { createdAt: "DESC" } })
+  }*/
+
+
+
+
+
+
+
+    
+    //поменяяяяял
+  async findAll(role?: string, userId?: string) {
+    // если нет фильтров — вернуть ВСЁ
+    if (!role && !userId) {
+      return this.repairRepository.find({
+        relations: ["receiver", "master"],
+      })
+    }
+
+    // если фильтр по роли
+    if (role === "RECEIVER" && userId) {
+      return this.repairRepository.find({
+        where: { receiver: { id: userId } },
+        relations: ["receiver", "master"],
+      })
+    }
+
+    if (role === "MASTER" && userId) {
+      return this.repairRepository.find({
+        where: { master: { id: userId } },
+        relations: ["receiver", "master"],
+      })
+    }
+
+    // fallback — чтобы НЕ БЫЛО 500
+    return this.repairRepository.find({
+      relations: ["receiver", "master"],
+    })
   }
+
+
+
+
+
+
+
 
   async findOne(id: string): Promise<Repair> {
     const repair = await this.repairRepository.findOne({ where: { id } })

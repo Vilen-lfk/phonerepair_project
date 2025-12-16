@@ -14,7 +14,7 @@ import { CreateRepairDto } from './dto/create-repair.dto';
 import { JwtAuthGuard } from "../common/guards/jwt-auth.guard"
 import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
-import { Role } from '../common/enums/user-role.enum';
+import { UserRole } from '../common/enums/user-role.enum';
 
 
 
@@ -28,7 +28,7 @@ export class RepairsController {
   @Get()
   @ApiQuery({ name: 'role', required: false })
   @ApiQuery({ name: 'userId', required: false })
-  @Roles(Role.ADMIN, Role.RECEIVER, Role.MASTER)
+  @Roles(UserRole.ADMIN, UserRole.RECEIVER, UserRole.MASTER)
   findAll(
     @Query('role') role?: string,
     @Query('userId') userId?: string,
@@ -37,13 +37,13 @@ export class RepairsController {
   }
 
   @Get(':id')
-  @Roles(Role.ADMIN, Role.RECEIVER, Role.MASTER)
+  @Roles(UserRole.ADMIN, UserRole.RECEIVER, UserRole.MASTER)
   findOne(@Param('id') id: string) {
     return this.repairsService.findOne(id);
   }
 
   @Post()
-  @Roles(Role.RECEIVER)
+  @Roles(UserRole.RECEIVER)
   create(@Body() dto: CreateRepairDto) {
     return this.repairsService.create(dto);
   }
