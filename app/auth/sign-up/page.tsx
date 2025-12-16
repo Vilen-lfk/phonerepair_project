@@ -20,25 +20,20 @@ export default function SignUp() {
     e.preventDefault()
     setLoading(true)
     setError(null)
-    try {
-      // ВРЕМЕННАЯ ЗАГЛУШКА — ИМИТАЦИЯ РЕГИСТРАЦИИ
-      localStorage.setItem("auth_data", JSON.stringify({
-      accessToken: "dev-token",
-      user: {
-        id: "123",
-        email,
-        role
-      }
-    }));
 
-      // Переход сразу на главную
-      router.push("/dashboard")
+    try {
+      await auth.signUp(email, password, role)
+      router.push("/auth/sign-up-success")
     } catch (error) {
-      setError("Временная ошибка")
+      const errorMessage =
+        error instanceof Error ? error.message : "Ошибка при регистрации"
+      setError(errorMessage)
     } finally {
       setLoading(false)
     }
   }
+
+
 
 
    /* try {

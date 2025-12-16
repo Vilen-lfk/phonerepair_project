@@ -15,7 +15,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false)
   const router = useRouter()
 
-  /*const handleLogin = async (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
     setError(null)
@@ -24,14 +24,16 @@ export default function Login() {
       await auth.signIn(email, password)
       router.push("/dashboard")
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Неверный email или пароль"
+      const errorMessage =
+        error instanceof Error ? error.message : "Неверный email или пароль"
       setError(errorMessage)
     } finally {
       setLoading(false)
     }
   }
-  */
- const handleLogin = async (e: React.FormEvent) => {
+
+  
+/* const handleLogin = async (e: React.FormEvent) => {
   e.preventDefault();
   setLoading(true);
   setError(null);
@@ -46,14 +48,13 @@ export default function Login() {
       role: "receiver" //receiver admin seller master
   }
 }));
-
     router.push("/dashboard");
   } catch (error) {
     setError("Временная ошибка");
   } finally {
     setLoading(false);
   }
-};
+};*/
 
 
   return (
