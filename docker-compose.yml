@@ -14,17 +14,35 @@ services:
     ports:
       - "5432:5432"
 
+  #backend:
+    #build:
+      #context: ./backend
+      #dockerfile: Dockerfile
+    #container_name: phone-backend
+    #restart: unless-stopped
+    #environment:
+      #DATABASE_URL: ${DATABASE_URL:-postgresql://phone_admin:phone_admin@postgres:5432/phone_service}
+      #JWT_SECRET: ${JWT_SECRET:-super-secret-key}
+      #DB_SSL: ${DB_SSL:-false}
+      #PORT: ${PORT:-3000}
+    #depends_on:
+      #- postgres
+    #ports:
+      #- "3001:3000"
+
+
   backend:
     build:
       context: ./backend
-      dockerfile: Dockerfile
     container_name: phone-backend
-    restart: unless-stopped
+    restart: always
     environment:
-      DATABASE_URL: ${DATABASE_URL:-postgresql://phone_admin:phone_admin@postgres:5432/phone_service}
-      JWT_SECRET: ${JWT_SECRET:-super-secret-key}
-      DB_SSL: ${DB_SSL:-false}
-      PORT: ${PORT:-3000}
+      POSTGRES_HOST: phone-postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: phone_service
+      POSTGRES_USER: phone_admin
+      POSTGRES_PASSWORD: phone_admin
+      JWT_SECRET: supersecret
     depends_on:
       - postgres
     ports:

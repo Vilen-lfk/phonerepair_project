@@ -1,8 +1,6 @@
-export enum Role {
+export enum UserRole {
+  ADMIN = "admin",
   RECEIVER = "receiver",
   MASTER = "master",
   SELLER = "seller",
-  ADMIN = "admin",
 }
-
-
