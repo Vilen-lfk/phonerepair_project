@@ -8,3 +8,8 @@ frontend/.next
 backend/dist
 pnpm-debug.log
 
+.gitignore
+Dockerfile
+docker-compose.yml
+.env
+

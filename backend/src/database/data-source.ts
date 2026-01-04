@@ -35,7 +35,7 @@ export default new DataSource({
   database: process.env.POSTGRES_DB,
 
   entities: ["dist/**/*.entity.js"],
-  migrations: ["dist/database/migrations/*.js"],
+  migrations: ["dist/src/database/migrations/*.js"],
 
   synchronize: false,
   logging: true,
