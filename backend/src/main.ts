@@ -4,8 +4,17 @@ import { BadRequestException, ClassSerializerInterceptor, ValidationPipe } from 
 import { Reflector } from "@nestjs/core"
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger"
 
+
+
+
+
+
+
+
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { cors: true })
+
+  //app.setGlobalPrefix("api") //только что добавил 18:40 13 января 2026
 
   app.useGlobalPipes(
     new ValidationPipe({
@@ -35,6 +44,7 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config)
   SwaggerModule.setup("docs", app, document)
 
-  await app.listen(process.env.PORT ?? 3000)
+  await app.listen(process.env.PORT ?? 3000, "0.0.0.0")
+
 }
 bootstrap()
