@@ -1,3 +1,4 @@
+
 import {
   Body,
   Controller,
@@ -43,8 +44,13 @@ export class RepairsController {
   }
 
   @Post()
-  @Roles(UserRole.RECEIVER)
+  @Roles(UserRole.MASTER, UserRole.RECEIVER)
   create(@Body() dto: CreateRepairDto) {
     return this.repairsService.create(dto);
   }
 }
+
+
+
+
+
