@@ -17,6 +17,7 @@ import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
 import { UserRole } from '../common/enums/user-role.enum';
 
+import { Patch } from '@nestjs/common';
 
 
 @ApiTags('repairs')
@@ -47,6 +48,15 @@ export class RepairsController {
   @Roles(UserRole.MASTER, UserRole.RECEIVER)
   create(@Body() dto: CreateRepairDto) {
     return this.repairsService.create(dto);
+  }
+
+  @Patch(':id')
+  @Roles(UserRole.MASTER, UserRole.ADMIN)
+  updateStatus(
+    @Param('id') id: string,
+    @Body('status') status: string,
+  ) {
+    return this.repairsService.updateStatus(id, status);
   }
 }
 

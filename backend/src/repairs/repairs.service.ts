@@ -104,6 +104,22 @@ export class RepairsService {
 
     return this.repairRepository.save(repair)
   }
+
+
+
+
+
+  async updateStatus(id: string, status: string): Promise<Repair> {
+    const repair = await this.repairRepository.findOne({ where: { id } });
+
+    if (!repair) {
+     throw new NotFoundException("Заявка не найдена");
+   }
+
+   repair.status = status as RepairStatus;
+
+   return this.repairRepository.save(repair);
+  }
 }
 
 
