@@ -1,24 +1,59 @@
 "use client"
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"
+////
+console.log("api-client загружен, API_BASE =", process.env.NEXT_PUBLIC_API_URL || "/api");
 
-const buildUrl = (path: string) => {
+
+//const API_BASE = process.env.NEXT_PUBLIC_API_URL || "/api" тут так было
+
+// const API_BASE = process.env.NEXT_PUBLIC_API_URL || "/api"
+const API_BASE = "/api";   // ← вот так, без process.env
+
+
+////
+console.log("Финальный API_BASE =", API_BASE);
+
+
+//const buildUrl = (path: string) => {
   // Убеждаемся, что path начинается с /
+  //let normalizedPath = path.startsWith("/") ? path : `/${path}`
+
+  // Если уже начинается с /api/ — не добавляем повторно
+  //if (normalizedPath.startsWith("/api/")) {
+  //  return normalizedPath
+  //}
+
+  const buildUrl = (path: string) => {
   const normalizedPath = path.startsWith("/") ? path : `/${path}`
-  
-  // Если API_BASE - относительный путь (начинается с /)
+
+  // ❌ запрещаем /api в path
+  if (normalizedPath.startsWith("/api")) {
+    throw new Error(`❌ НЕ ИСПОЛЬЗУЙ /api В PATH: ${normalizedPath}`)
+  }
+
+  const trimmedBase = API_BASE.endsWith("/") ? API_BASE.slice(0, -1) : API_BASE
+
+  return `${trimmedBase}${normalizedPath}`
+}
+
+  // Добавляем /api в начало, если его нет
+  if (!normalizedPath.startsWith("/api")) {
+    normalizedPath = "/api" + normalizedPath
+  }
+
+  // Если API_BASE — относительный путь (начинается с /)
   if (API_BASE.startsWith("/")) {
     const trimmedBase = API_BASE.endsWith("/") ? API_BASE.slice(0, -1) : API_BASE
     return `${trimmedBase}${normalizedPath}`
   }
-  
-  // Если API_BASE - абсолютный URL (начинается с http)
+
+  // Если API_BASE — абсолютный URL (начинается с http)
   if (API_BASE.startsWith("http")) {
     const trimmedBase = API_BASE.endsWith("/") ? API_BASE.slice(0, -1) : API_BASE
     return `${trimmedBase}${normalizedPath}`
   }
-  
-  // Fallback - используем path как есть
+
+  // Fallback — возвращаем как есть (маловероятно)
   return normalizedPath
 }
 
@@ -45,9 +80,14 @@ const buildHeaders = (hasBody: boolean) => {
   return headers
 }
 
-
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const url = buildUrl(path)
+
+  // ────────────────────────────────────────────────
+  // Полезно для отладки — можно потом убрать
+  console.log("[API]", options.method || "GET", url)
+  // ────────────────────────────────────────────────
+
   const hasBody = !!options.body
   const response = await fetch(url, {
     ...options,
@@ -64,8 +104,6 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     try {
       if (contentType?.includes("application/json")) {
         const data = await response.json()
-        // NestJS возвращает ошибки в формате { message: "...", statusCode: ... }
-        // или может быть массив сообщений { message: ["...", "..."] }
         if (data?.message) {
           if (Array.isArray(data.message)) {
             message = data.message.join(", ")
@@ -82,11 +120,16 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
         message = text || message
       }
     } catch {
-      // Если не удалось распарсить, используем стандартное сообщение
       message = `Ошибка ${response.status}: ${response.statusText}`
     }
     throw new Error(message)
   }
+
+  // если сервер вернул 204 No Content — json() упадёт, поэтому проверяем
+  if (response.status === 204) {
+    return {} as T
+  }
+
   return response.json()
 }
 
@@ -99,5 +142,3 @@ export const apiClient = {
   patch: <T>(path: string, body: unknown) =>
     request<T>(path, { method: "PATCH", body: JSON.stringify(body) }),
 }
-
-
