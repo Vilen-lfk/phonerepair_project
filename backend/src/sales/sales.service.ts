@@ -41,6 +41,10 @@ export class SalesService {
 
     return this.salesRepository.save(sale)
   }
+
+  async remove(id: string) {
+    return this.salesRepository.delete(id)
+  }
 }
 
 

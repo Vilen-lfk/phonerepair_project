@@ -20,6 +20,16 @@ export class InventoryService {
     }
     return this.inventoryRepository.find({ order: { createdAt: "DESC" } })
   }
+
+  async create(dto: any) {
+    return this.inventoryRepository.save(dto)
+  }
+
+  async remove(id: string) {
+    return this.inventoryRepository.delete(id)
+  }
 }
+
+
 
 

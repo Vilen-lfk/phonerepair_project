@@ -16,21 +16,23 @@ export default function Login() {
   const router = useRouter()
 
   const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
-    setError(null)
+  e.preventDefault();
+  setLoading(true);
+  setError(null);
 
-    try {
-      await auth.signIn(email, password)
-      router.push("/dashboard")
-    } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : "Неверный email или пароль"
-      setError(errorMessage)
-    } finally {
-      setLoading(false)
-    }
+  try {
+    await auth.signIn(email, password); // 🔥 ВАЖНО
+
+    router.push("/dashboard");
+  } catch (error) {
+    const errorMessage =
+      error instanceof Error ? error.message : "Ошибка входа";
+
+    setError(errorMessage);
+  } finally {
+    setLoading(false);
   }
+};
 
   
 /* const handleLogin = async (e: React.FormEvent) => {
