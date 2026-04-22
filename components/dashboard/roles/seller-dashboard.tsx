@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { apiClient } from "@/lib/api-client"
+//import { apiClient } from "@/lib/api-client"
 import type { Sale, InventoryItem } from "@/types/api"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
@@ -29,8 +29,13 @@ useEffect(() => {
     setSales(salesData)
     setInventory(availableInventory)
     setLoading(false)
+
+
+    
   }
 
+
+  
   loadData()
 }, [userId])
 

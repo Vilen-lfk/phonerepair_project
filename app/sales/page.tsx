@@ -19,6 +19,7 @@ export default function SalesPage() {
   const [isLoading, setIsLoading] = useState(true)
 
   // Загружаем данные из демо-базы
+  /*
 useEffect(() => {
   const loadSales = async () => {
     try {
@@ -29,8 +30,23 @@ useEffect(() => {
     }
   }
   loadSales()
-}, [])
+}, [])*/
 
+
+useEffect(() => {
+  const loadSales = async () => {
+    try {
+      const data = await apiClient.get<Sale[]>("/sales")
+      setSales(data)
+    } catch (error) {
+      console.error("Ошибка загрузки продаж:", error)
+    } finally {
+      setIsLoading(false) // ✅ ВОТ ЭТОГО НЕ ХВАТАЛО
+    }
+  }
+
+  loadSales()
+}, [])
 
   const filteredSales = useMemo(() => {
     const sorted = [...sales].sort((a, b) => {

@@ -38,12 +38,21 @@ export default function NewSalePage() {
 
   // обработчик отправки формы
   const handleSubmit = async (event: React.FormEvent) => {
+    if (isSubmitting) return
     event.preventDefault()
     setIsSubmitting(true)
 
     try {
+      const selectedDevice = devices.find(d => d.id === deviceId)
+
+      if (!selectedDevice) {
+        throw new Error("Устройство не выбрано")
+      }
+
       await apiClient.post("/sales", {
-        deviceId,
+        phoneModel: selectedDevice.phoneModel,
+        memoryGb: selectedDevice.memoryGb,
+        price: selectedDevice.price,
         sellerId: user!.id,
         buyerName,
         buyerContact,
@@ -133,7 +142,7 @@ export default function NewSalePage() {
           {/* Кнопки */}
           <div className="flex justify-end gap-4">
             <Button variant="outline" onClick={() => router.push("/sales")}>Отмена</Button>
-            <Button disabled={isSubmitting} type="submit">
+            <Button disabled={isSubmitting || !deviceId} type="submit">
               {isSubmitting ? "Сохраняем..." : "Завершить продажу"}
             </Button>
           </div>
