@@ -5,24 +5,46 @@ import { apiClient } from "@/lib/api-client"
 import type { Repair } from "@/types/api"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { demoRepairsDB } from "@/lib/demo-repairs-db";
-import type { DemoRepair } from "@/lib/demo-repairs-db"
+//import { demoRepairsDB } from "@/lib/demo-repairs-db";
+//import type { DemoRepair } from "@/lib/demo-repairs-db"
+
+
 
 interface ReceiverDashboardProps {
   userId: string
 }
 
 export default function ReceiverDashboard({ userId }: ReceiverDashboardProps) {
-const [repairs, setRepairs] = useState<DemoRepair[]>([])
+const [repairs, setRepairs] = useState<Repair[]>([])
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
+  /*useEffect(() => {
   const all = demoRepairsDB.getAll();
   const own = all.filter(r => r.receiverId === userId);
 
   setRepairs(own as any);
   setLoading(false);
-}, [userId]);
+}, [userId]);*/
+
+
+
+useEffect(() => {
+  const fetchRepairs = async () => {
+    try {
+      const data = await apiClient.get<Repair[]>(
+        `/repairs?receiverId=${userId}`
+      )
+
+      setRepairs(data)
+    } catch (error) {
+      console.error("Ошибка загрузки ремонтов:", error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  fetchRepairs()
+}, [userId])
 
   if (loading) return <div className="p-4 sm:p-8">Загрузка...</div>
 

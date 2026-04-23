@@ -10,13 +10,25 @@ import type { DemoInventoryItem } from "@/lib/demo-inventory-db"
 
 import { demoSalesDB, type DemoSale } from "@/lib/demo-sales-db"
 
+import { apiClient } from "@/lib/api-client"
+
+
+
+
 
 export default function SellerDashboard({ userId }: { userId: string }) {
-const [sales, setSales] = useState<DemoSale[]>([])
+//const [sales, setSales] = useState<DemoSale[]>([])
   //const [inventory, setInventory] = useState<InventoryItem[]>([])
-  const [inventory, setInventory] = useState<DemoInventoryItem[]>([])
+  //const [inventory, setInventory] = useState<DemoInventoryItem[]>([])
+  
+
+
+
+
+  const [sales, setSales] = useState<Sale[]>([])
+  const [inventory, setInventory] = useState<InventoryItem[]>([])
   const [loading, setLoading] = useState(true)
-useEffect(() => {
+/*useEffect(() => {
   const loadData = () => {
     const salesData = demoSalesDB
       .getAll()
@@ -33,10 +45,31 @@ useEffect(() => {
 
     
   }
-
-
   
   loadData()
+}, [userId])*/
+
+
+
+
+useEffect(() => {
+  const fetchData = async () => {
+    try {
+      const [salesData, inventoryData] = await Promise.all([
+        apiClient.get<Sale[]>(`/sales?sellerId=${userId}`),
+        apiClient.get<InventoryItem[]>(`/inventory?status=available`),
+      ])
+
+      setSales(salesData)
+      setInventory(inventoryData)
+    } catch (error) {
+      console.error("Ошибка загрузки дашборда:", error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  fetchData()
 }, [userId])
 
 
