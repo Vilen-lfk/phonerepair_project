@@ -26,6 +26,9 @@ export class User {
   @Column({ type: "enum", enum: UserRole })
   role: UserRole
 
+  @Column({ name: "owner_id", nullable: true })
+  ownerId: string
+
   @OneToMany(() => Repair, (repair) => repair.receiver)
   receivedRepairs: Repair[]
 

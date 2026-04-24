@@ -11,18 +11,38 @@ export class UsersService {
     private readonly usersRepository: Repository<User>,
   ) {}
 
-  async create(email: string, password: string, role: UserRole): Promise<User> {
-    const user = this.usersRepository.create({ email, password, role })
+  async create(
+    email: string,
+    password: string,
+    role: UserRole,
+    ownerId?: string,
+  ): Promise<User> {
+    const user = this.usersRepository.create({
+      email,
+      password,
+      role,
+      ownerId,
+    })
+
     return this.usersRepository.save(user)
   }
 
   async findByEmail(email: string): Promise<User | null> {
-    return this.usersRepository.findOne({ where: { email } })
+    return this.usersRepository.findOne({
+      where: { email },
+    })
   }
 
   async findById(id: string): Promise<User | null> {
-    return this.usersRepository.findOne({ where: { id } })
+    return this.usersRepository.findOne({
+      where: { id },
+    })
+  }
+
+  async findByOwner(ownerId: string): Promise<User[]> {
+    return this.usersRepository.find({
+      where: { ownerId },
+      order: { createdAt: "DESC" },
+    })
   }
 }
-
-

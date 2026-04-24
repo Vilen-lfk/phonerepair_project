@@ -29,6 +29,9 @@ export class Sale {
   @JoinColumn({ name: "seller_id" })
   seller: User
 
+  @Column({ name: "owner_id", nullable: true })
+  ownerId: string
+
   @CreateDateColumn({ name: "created_at" })
   createdAt: Date
 }

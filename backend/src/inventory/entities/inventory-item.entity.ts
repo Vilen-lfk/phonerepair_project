@@ -19,6 +19,9 @@ export class InventoryItem {
   @Column({ type: "decimal", precision: 10, scale: 2, transformer: decimalTransformer })
   price: number
 
+  @Column({ name: "owner_id", nullable: true })
+  ownerId: string
+
   @CreateDateColumn({ name: "created_at" })
   createdAt: Date
 

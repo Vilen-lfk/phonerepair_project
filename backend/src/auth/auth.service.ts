@@ -15,15 +15,28 @@ export class AuthService {
   ) {}
 
   async register(registerDto: RegisterDto): Promise<AuthResponseDto> {
-    const existing = await this.usersService.findByEmail(registerDto.email)
-    if (existing) {
-      throw new BadRequestException("Пользователь с таким email уже существует")
-    }
+  const existing = await this.usersService.findByEmail(registerDto.email)
 
-    const hashedPassword = await bcrypt.hash(registerDto.password, 10)
-    const user = await this.usersService.create(registerDto.email, hashedPassword, registerDto.role)
-    return this.buildAuthResponse(user)
+  if (existing) {
+    throw new BadRequestException("Пользователь уже существует")
   }
+
+  const hashedPassword = await bcrypt.hash(registerDto.password, 10)
+
+  let user = await this.usersService.create(
+    registerDto.email,
+    hashedPassword,
+    registerDto.role,
+  )
+
+  // если это админ — ownerId = свой id
+  if (registerDto.role === "admin") {
+    user.ownerId = user.id
+    await (this.usersService as any).usersRepository.save(user)
+  }
+
+  return this.buildAuthResponse(user)
+}
 
   async login({ email, password }: LoginDto): Promise<AuthResponseDto> {
     const user = await this.usersService.findByEmail(email)

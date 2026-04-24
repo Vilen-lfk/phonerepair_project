@@ -10,6 +10,7 @@ import { InventoryItem } from "../inventory/entities/inventory-item.entity"
 import { InventoryStatus } from "../common/enums/inventory-status.enum"
 
 
+
 @Injectable()
 export class SalesService {
   constructor(

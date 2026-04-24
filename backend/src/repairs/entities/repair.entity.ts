@@ -49,6 +49,9 @@ export class Repair {
   @CreateDateColumn({ name: "created_at" })
   createdAt: Date
 
+  @Column({ name: "owner_id", nullable: true })
+  ownerId: string
+
   @UpdateDateColumn({ name: "updated_at" })
   updatedAt: Date
 }
