@@ -19,6 +19,11 @@ import { UserRole } from '../common/enums/user-role.enum';
 
 import { Patch } from '@nestjs/common';
 
+import { CurrentUser } from "../common/decorators/current-user.decorator";
+import { User } from "../users/user.entity";
+
+
+
 
 @ApiTags('repairs')
 @ApiBearerAuth()
@@ -32,32 +37,44 @@ export class RepairsController {
   @ApiQuery({ name: 'userId', required: false })
   @Roles(UserRole.ADMIN, UserRole.RECEIVER, UserRole.MASTER)
   findAll(
-    @Query('role') role?: string,
-    @Query('userId') userId?: string,
-  ) {
-    return this.repairsService.findAll(role, userId);
-  }
+  @CurrentUser() user: User,
+  @Query('role') role?: string,
+  @Query('userId') userId?: string,
+) {
+  return this.repairsService.findAll(user.ownerId || user.id, role, userId);
+}
 
   @Get(':id')
   @Roles(UserRole.ADMIN, UserRole.RECEIVER, UserRole.MASTER)
-  findOne(@Param('id') id: string) {
-    return this.repairsService.findOne(id);
-  }
+  findOne(
+  @Param('id') id: string,
+  @CurrentUser() user: User,
+) {
+  return this.repairsService.findOne(id, user.ownerId || user.id);
+}
 
   @Post()
   @Roles(UserRole.MASTER, UserRole.RECEIVER)
-  create(@Body() dto: CreateRepairDto) {
-    return this.repairsService.create(dto);
-  }
+  create(
+  @Body() dto: CreateRepairDto,
+  @CurrentUser() user: User,
+) {
+  return this.repairsService.create(dto, user.ownerId || user.id);
+}
 
   @Patch(':id')
   @Roles(UserRole.MASTER, UserRole.ADMIN)
   updateStatus(
-    @Param('id') id: string,
-    @Body('status') status: string,
-  ) {
-    return this.repairsService.updateStatus(id, status);
-  }
+  @Param('id') id: string,
+  @Body('status') status: string,
+  @CurrentUser() user: User,
+) {
+  return this.repairsService.updateStatus(
+    id,
+    user.ownerId || user.id,
+    status,
+  );
+}
 }
 
 

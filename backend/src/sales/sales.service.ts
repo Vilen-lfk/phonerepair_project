@@ -71,8 +71,32 @@ export class SalesService {
   }
 
   async remove(id: string) {
-    return this.salesRepository.delete(id)
+  const sale = await this.salesRepository.findOne({
+    where: { id },
+  })
+
+  if (!sale) {
+    throw new NotFoundException("Продажа не найдена")
   }
+
+  const device = await this.inventoryRepository.findOne({
+    where: {
+      phoneModel: sale.phoneModel,
+      memoryGb: sale.memoryGb,
+      price: sale.price,
+      status: InventoryStatus.SOLD,
+    },
+  })
+
+  if (device) {
+    device.status = InventoryStatus.AVAILABLE
+    await this.inventoryRepository.save(device)
+  }
+
+  await this.salesRepository.delete(id)
+
+  return { message: "Продажа удалена" }
+}
 }
 
 

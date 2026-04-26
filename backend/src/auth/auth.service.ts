@@ -7,6 +7,9 @@ import { LoginDto } from "./dto/login.dto"
 import { AuthResponseDto } from "./dto/auth-response.dto"
 import { User } from "../users/user.entity"
 
+
+import { UserRole } from "../common/enums/user-role.enum"
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -15,28 +18,25 @@ export class AuthService {
   ) {}
 
   async register(registerDto: RegisterDto): Promise<AuthResponseDto> {
-  const existing = await this.usersService.findByEmail(registerDto.email)
+    const existing = await this.usersService.findByEmail(registerDto.email)
 
-  if (existing) {
-    throw new BadRequestException("Пользователь уже существует")
-  }
+    if (existing) {
+      throw new BadRequestException("Пользователь уже существует")
+    }
 
-  const hashedPassword = await bcrypt.hash(registerDto.password, 10)
+    const hashedPassword = await bcrypt.hash(registerDto.password, 10)
 
-  let user = await this.usersService.create(
-    registerDto.email,
-    hashedPassword,
-    registerDto.role,
-  )
+    let user = await this.usersService.create(
+      registerDto.email,
+      hashedPassword,
+      UserRole.OWNER,
+    )
 
-  // если это админ — ownerId = свой id
-  if (registerDto.role === "admin") {
     user.ownerId = user.id
     await (this.usersService as any).usersRepository.save(user)
-  }
 
-  return this.buildAuthResponse(user)
-}
+    return this.buildAuthResponse(user)
+  }
 
   async login({ email, password }: LoginDto): Promise<AuthResponseDto> {
     const user = await this.usersService.findByEmail(email)

@@ -15,111 +15,87 @@ export class RepairsService {
     private readonly usersService: UsersService,
   ) {}
 
-  /*async findAll(role?: string, userId?: string): Promise<Repair[]> {
-    if (role === UserRole.RECEIVER && userId) {
-      return this.repairRepository.find({
-        where: { receiver: { id: userId } },
-        order: { createdAt: "DESC" },
-      })
-    }
 
-    if (role === UserRole.MASTER && userId) {
-      return this.repairRepository.find({
-        where: { master: { id: userId } },
-        order: { createdAt: "DESC" },
-      })
-    }
+  async create(dto: CreateRepairDto, ownerId: string): Promise<Repair> {
+  const receiver = await this.usersService.findById(dto.receiverId);
 
-    return this.repairRepository.find({ order: { createdAt: "DESC" } })
-  }*/
+  if (!receiver) {
+    throw new NotFoundException("Ответственный не найден");
+  }
 
+  const repair = this.repairRepository.create({
+    phoneModel: dto.phoneModel,
+    clientName: dto.clientName,
+    contactPhone: dto.contactPhone,
+    issueDescription: dto.issueDescription,
+    priority: dto.priority,
+    prepayment: dto.prepayment ?? 0,
+    status: RepairStatus.RECEIVED,
+    receiver,
+    ownerId,
+  });
 
-
-
-
-
-
+  return this.repairRepository.save(repair);
+}
     
     //поменяяяяял
-  async findAll(role?: string, userId?: string) {
-    // если нет фильтров — вернуть ВСЁ
-    if (!role && !userId) {
-      return this.repairRepository.find({
-        relations: ["receiver", "master"],
-      })
-    }
+async findAll(ownerId: string, role?: string, userId?: string) {
+  const where: any = {
+    ownerId,
+  };
 
-    // если фильтр по роли
-    if (role === "RECEIVER" && userId) {
-      return this.repairRepository.find({
-        where: { receiver: { id: userId } },
-        relations: ["receiver", "master"],
-      })
-    }
-
-    if (role === "MASTER" && userId) {
-      return this.repairRepository.find({
-        where: { master: { id: userId } },
-        relations: ["receiver", "master"],
-      })
-    }
-
-    // fallback — чтобы НЕ БЫЛО 500
-    return this.repairRepository.find({
-      relations: ["receiver", "master"],
-    })
+  if (role === UserRole.RECEIVER && userId) {
+    where.receiver = { id: userId };
   }
 
-
-
-
-
-
-
-
-  async findOne(id: string): Promise<Repair> {
-    const repair = await this.repairRepository.findOne({ where: { id } })
-    if (!repair) {
-      throw new NotFoundException("Заявка не найдена")
-    }
-    return repair
+  if (role === UserRole.MASTER && userId) {
+    where.master = { id: userId };
   }
 
-  async create(dto: CreateRepairDto): Promise<Repair> {
-    const receiver = await this.usersService.findById(dto.receiverId)
-    if (!receiver) {
-      throw new NotFoundException("Ответственный не найден")
-    }
+  return this.repairRepository.find({
+    where,
+    relations: ["receiver", "master"],
+    order: { createdAt: "DESC" },
+  });
+}
 
-    const repair = this.repairRepository.create({
-      phoneModel: dto.phoneModel,
-      clientName: dto.clientName,
-      contactPhone: dto.contactPhone,
-      issueDescription: dto.issueDescription,
-      priority: dto.priority,
-      prepayment: dto.prepayment ?? 0,
-      status: RepairStatus.RECEIVED,
-      receiver,
-    })
 
-    return this.repairRepository.save(repair)
+
+
+
+
+
+
+async findOne(id: string, ownerId: string): Promise<Repair> {
+  const repair = await this.repairRepository.findOne({
+    where: { id, ownerId },
+    relations: ["receiver", "master"],
+  });
+
+  if (!repair) {
+    throw new NotFoundException("Заявка не найдена");
   }
 
+  return repair;
+}
 
 
 
 
-  async updateStatus(id: string, status: string): Promise<Repair> {
-    const repair = await this.repairRepository.findOne({ where: { id } });
 
-    if (!repair) {
-     throw new NotFoundException("Заявка не найдена");
-   }
+ async updateStatus(id: string, ownerId: string, status: string): Promise<Repair> {
+  const repair = await this.repairRepository.findOne({
+    where: { id, ownerId },
+  });
 
-   repair.status = status as RepairStatus;
-
-   return this.repairRepository.save(repair);
+  if (!repair) {
+    throw new NotFoundException("Заявка не найдена");
   }
+
+  repair.status = status as RepairStatus;
+
+  return this.repairRepository.save(repair);
+}
 }
 
 
